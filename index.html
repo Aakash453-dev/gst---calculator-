@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GST Calculator India — Instant GST Breakdown</title>
+  <meta name="description" content="Free GST calculator for India. Calculate GST-inclusive and GST-exclusive prices instantly. Supports all GST slabs: 5%, 12%, 18%, 28%." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0B0F1A;
+      --surface:   #131929;
+      --border:    #1E2D45;
+      --accent:    #00C2A8;
+      --accent2:   #FF6B35;
+      --text:      #E8EDF5;
+      --muted:     #6B7A99;
+      --input-bg:  #0D1420;
+      --slab-5:    #1A3A2E;
+      --slab-12:   #1A2E3A;
+      --slab-18:   #1A1A3A;
+      --slab-28:   #2E1A3A;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+    .logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .logo span { color: var(--accent); }
+
+    .dh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent2);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 8px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      transition: opacity 0.2s;
+    }
+    .dh-btn:hover { opacity: 0.85; }
+    .dh-btn svg { flex-shrink: 0; }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 56px 24px 40px;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      border: 1px solid var(--accent);
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── SLAB PILLS ── */
+    .slab-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 24px 48px;
+    }
+    .slab-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 100px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .slab-pill:hover { color: var(--text); border-color: var(--border); }
+    .slab-pill.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(0, 194, 168, 0.08);
+    }
+
+    /* ── CALCULATOR CARD ── */
+    .card-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 0 20px 60px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* ── TOGGLE ── */
+    .toggle-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-btn {
+      padding: 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s;
+      letter-spacing: 0.2px;
+    }
+    .toggle-btn.active {
+      background: rgba(0, 194, 168, 0.07);
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    /* ── FORM ── */
+    .form-body { padding: 28px 28px 20px; }
+
+    .field { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .rupee {
+      position: absolute;
+      left: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 14px 14px 32px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.18s;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus { border-color: var(--accent); }
+
+    /* GST rate grid */
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .rate-btn {
+      padding: 12px 6px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .rate-btn:hover { color: var(--text); border-color: var(--muted); }
+    .rate-btn.active {
+      background: rgba(0, 194, 168, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .rate-custom-wrap {
+      position: relative;
+    }
+    .rate-custom-wrap input {
+      padding-left: 14px;
+      font-size: 0.95rem;
+    }
+    .pct-suffix {
+      position: absolute;
+      right: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    /* ── RESULTS ── */
+    .results {
+      margin: 0 28px 24px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-row.total {
+      background: rgba(0, 194, 168, 0.06);
+      border-top: 1px solid var(--accent);
+    }
+    .result-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .result-label small {
+      display: block;
+      font-size: 0.72rem;
+      margin-top: 2px;
+      color: var(--muted);
+      opacity: 0.7;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .result-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .result-row.total .result-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .result-row.total .result-label { color: var(--text); font-weight: 600; }
+
+    /* CGST / SGST mini split */
+    .tax-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .tax-split .result-row {
+      border-right: 1px solid var(--border);
+    }
+    .tax-split .result-row:last-child { border-right: none; border-bottom: 1px solid var(--border); }
+
+    /* ── ACTIONS ── */
+    .actions {
+      display: flex;
+      gap: 10px;
+      padding: 0 28px 28px;
+    }
+    .btn-reset {
+      flex: 1;
+      padding: 13px;
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-reset:hover { border-color: var(--muted); color: var(--text); }
+    .btn-copy {
+      flex: 2;
+      padding: 13px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #0B0F1A;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      letter-spacing: 0.3px;
+    }
+    .btn-copy:hover { opacity: 0.88; }
+    .btn-copy.copied { background: #1DB954; }
+
+    /* ── INFO SECTION ── */
+    .info-section {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 20px 32px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .info-card h3 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .info-card p {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .info-card .slab-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .t5  { background: var(--slab-5);  color: #4EC99A; }
+    .t12 { background: var(--slab-12); color: #4EC9C9; }
+    .t18 { background: var(--slab-18); color: #9A9AEC; }
+    .t28 { background: var(--slab-28); color: #C94EC9; }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 24px;
+      text-align: center;
+    }
+    .footer-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .footer-email {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .footer-email:hover { text-decoration: underline; }
+    .footer-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--border);
+      margin: 14px auto;
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: #0B0F1A;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 20px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      h1 { letter-spacing: -0.8px; }
+      .form-body { padding: 20px 16px 16px; }
+      .results { margin: 0 16px 20px; }
+      .actions { padding: 0 16px 20px; }
+      .rate-grid { grid-template-columns: repeat(2, 1fr); }
+      .info-grid { grid-template-columns: 1fr; }
+      .tax-split { grid-template-columns: 1fr; }
+      .tax-split .result-row { border-right: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">GST<span>calc</span>.in</div>
+  <a href="https://digitalheroesco.com" target="_blank" rel="noopener" class="dh-btn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>
+    Built for Digital Heroes
+  </a>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">India · GST Tool · Free forever</div>
+  <h1>Calculate GST<br /><em>in seconds</em></h1>
+  <p class="hero-sub">Add GST to any price, or strip it out — with a full breakdown of CGST, SGST, and the final amount.</p>
+</section>
+
+<!-- SLAB QUICK PICK -->
+<div class="slab-row">
+  <button class="slab-pill" onclick="quickSlab(5)">5% — Essentials</button>
+  <button class="slab-pill" onclick="quickSlab(12)">12% — Processed goods</button>
+  <button class="slab-pill active" onclick="quickSlab(18)">18% — Most services</button>
+  <button class="slab-pill" onclick="quickSlab(28)">28% — Luxury</button>
+</div>
+
+<!-- CALCULATOR CARD -->
+<div class="card-wrap">
+  <div class="card">
+
+    <!-- MODE TOGGLE -->
+    <div class="toggle-bar">
+      <button class="toggle-btn active" id="btn-add" onclick="setMode('add')">Add GST to price</button>
+      <button class="toggle-btn" id="btn-remove" onclick="setMode('remove')">Remove GST from price</button>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-body">
+      <div class="field">
+        <label id="amount-label">Original Amount (excl. GST)</label>
+        <div class="input-wrap">
+          <span class="rupee">₹</span>
+          <input type="number" id="amount" placeholder="0.00" oninput="calculate()" min="0" step="0.01" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>GST Rate</label>
+        <div class="rate-grid">
+          <button class="rate-btn" id="r5"  onclick="setRate(5)">5%</button>
+          <button class="rate-btn" id="r12" onclick="setRate(12)">12%</button>
+          <button class="rate-btn active" id="r18" onclick="setRate(18)">18%</button>
+          <button class="rate-btn" id="r28" onclick="setRate(28)">28%</button>
+        </div>
+        <div class="rate-custom-wrap">
+          <input type="number" id="custom-rate" placeholder="Custom rate" min="0" max="100" step="0.5" oninput="setCustomRate()" />
+          <span class="pct-suffix">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results" id="results">
+      <div class="result-row">
+        <div class="result-label">Base Amount</div>
+        <div class="result-value" id="res-base">₹ 0.00</div>
+      </div>
+      <div class="tax-split">
+        <div class="result-row">
+          <div class="result-label">CGST<small id="cgst-rate-label">@ 9.00%</small></div>
+          <div class="result-value" id="res-cgst">₹ 0.00</div>
+        </div>
+        <div class="result-row">
+          <div class="result-label">SGST / UTGST<small id="sgst-rate-label">@ 9.00%</small></div>
+          <div class="result-value" id="res-sgst">₹ 0.00</div>
+        </div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Total GST</div>
+        <div class="result-value" id="res-gst">₹ 0.00</div>
+      </div>
+      <div class="result-row total">
+        <div class="result-label" id="total-label">Total (incl. GST)</div>
+        <div class="result-value" id="res-total">₹ 0.00</div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <button class="btn-reset" onclick="reset()">Reset</button>
+      <button class="btn-copy" id="copy-btn" onclick="copyResult()">Copy result</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- GST SLAB INFO -->
+<div class="info-section">
+  <div class="info-grid">
+    <div class="info-card">
+      <span class="slab-tag t5">5%</span>
+      <h3>Essentials</h3>
+      <p>Household food items, life-saving medicines, newspapers, transport services.</p>
+    </div>
+    <div class="info-card">
+      <span class="slab-tag t12">12%</span>
+      <h3>Processed Goods</h3>
+      <p>Butter, cheese, packed dry fruits, mobile phones (since 2020), business class air travel.</p>
+    </div>
+    <div class="info-card">
+      <span class="slab-tag t18">18%</span>
+      <h3>Most Services</h3>
+      <p>Software, IT services, restaurants, telecom, financial services, AC restaurants.</p>
+    </div>
+    <div class="info-card">
+      <span class="slab-tag t28">28%</span>
+      <h3>Luxury & Sin</h3>
+      <p>Cars, tobacco, aerated drinks, high-end personal care, casino & race club services.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">Aakash P</div>
+  <a class="footer-email" href="mailto:aakashpvr12@gmail.com">aakashpvr12@gmail.com</a>
+  <div class="footer-divider"></div>
+  <div class="footer-copy">Free tool · No ads · No tracking · GST rates as per Indian tax slabs</div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Copied to clipboard ✓</div>
+
+<script>
+  let mode = 'add';     // 'add' or 'remove'
+  let rate = 18;
+
+  function fmt(n) {
+    return '₹ ' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('btn-add').classList.toggle('active', m === 'add');
+    document.getElementById('btn-remove').classList.toggle('active', m === 'remove');
+    document.getElementById('amount-label').textContent =
+      m === 'add' ? 'Original Amount (excl. GST)' : 'Amount Paid (incl. GST)';
+    document.getElementById('total-label').textContent =
+      m === 'add' ? 'Total (incl. GST)' : 'Original Price (excl. GST)';
+    calculate();
+  }
+
+  function setRate(r) {
+    rate = r;
+    ['5','12','18','28'].forEach(v => {
+      document.getElementById('r' + v).classList.toggle('active', +v === r);
+    });
+    document.getElementById('custom-rate').value = '';
+    // sync slab pills
+    document.querySelectorAll('.slab-pill').forEach((p, i) => {
+      p.classList.toggle('active', [5,12,18,28][i] === r);
+    });
+    calculate();
+  }
+
+  function setCustomRate() {
+    const v = parseFloat(document.getElementById('custom-rate').value);
+    if (!isNaN(v) && v >= 0 && v <= 100) {
+      rate = v;
+      ['5','12','18','28'].forEach(n => document.getElementById('r' + n).classList.remove('active'));
+      document.querySelectorAll('.slab-pill').forEach(p => p.classList.remove('active'));
+    }
+    calculate();
+  }
+
+  function quickSlab(r) {
+    document.getElementById('custom-rate').value = '';
+    setRate(r);
+  }
+
+  function calculate() {
+    const raw = parseFloat(document.getElementById('amount').value);
+    const half = rate / 2;
+
+    let base = 0, gst = 0, cgst = 0, sgst = 0, total = 0;
+
+    if (!isNaN(raw) && raw > 0) {
+      if (mode === 'add') {
+        base  = raw;
+        gst   = base * rate / 100;
+        cgst  = gst / 2;
+        sgst  = gst / 2;
+        total = base + gst;
+      } else {
+        total = raw;
+        base  = raw / (1 + rate / 100);
+        gst   = total - base;
+        cgst  = gst / 2;
+        sgst  = gst / 2;
+      }
+    }
+
+    document.getElementById('res-base').textContent  = fmt(base);
+    document.getElementById('res-cgst').textContent  = fmt(cgst);
+    document.getElementById('res-sgst').textContent  = fmt(sgst);
+    document.getElementById('res-gst').textContent   = fmt(gst);
+
+    if (mode === 'add') {
+      document.getElementById('res-total').textContent = fmt(total);
+    } else {
+      // In remove mode, "total" slot shows original price (base)
+      document.getElementById('res-total').textContent = fmt(base);
+    }
+
+    document.getElementById('cgst-rate-label').textContent = `@ ${half.toFixed(2)}%`;
+    document.getElementById('sgst-rate-label').textContent = `@ ${half.toFixed(2)}%`;
+  }
+
+  function reset() {
+    document.getElementById('amount').value = '';
+    ['res-base','res-cgst','res-sgst','res-gst','res-total'].forEach(id => {
+      document.getElementById(id).textContent = '₹ 0.00';
+    });
+  }
+
+  function copyResult() {
+    const lines = [
+      `Mode: ${mode === 'add' ? 'Add GST' : 'Remove GST'}`,
+      `GST Rate: ${rate}%`,
+      `Base Amount: ${document.getElementById('res-base').textContent}`,
+      `CGST (${(rate/2).toFixed(2)}%): ${document.getElementById('res-cgst').textContent}`,
+      `SGST (${(rate/2).toFixed(2)}%): ${document.getElementById('res-sgst').textContent}`,
+      `Total GST: ${document.getElementById('res-gst').textContent}`,
+      mode === 'add'
+        ? `Total (incl. GST): ${document.getElementById('res-total').textContent}`
+        : `Original Price (excl. GST): ${document.getElementById('res-total').textContent}`,
+    ].join('\n');
+
+    navigator.clipboard.writeText(lines).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      showToast('Result copied to clipboard ✓');
+      setTimeout(() => {
+        btn.textContent = 'Copy result';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Init
+  calculate();
+</script>
+</body>
+</html>
